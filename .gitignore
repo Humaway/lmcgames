@@ -1,0 +1,9 @@
+dist/
+site.tar.gz
+node_modules/
+.data/
+*.key
+*.sqlite*
+.env*
+.dev.vars*
+.DS_Store
