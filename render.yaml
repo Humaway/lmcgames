@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: lmc-games
+    runtime: node
+    plan: starter
+    region: singapore
+    autoDeployTrigger: commit
+    buildCommand: npm install --no-audit --no-fund && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: LMC_KEY
+        generateValue: true
+      - key: LMC_SETUP
+        sync: false
+      - key: LMC_DATA
+        value: /var/data/lmc
+    disk:
+      name: lmc-access
+      mountPath: /var/data/lmc
+      sizeGB: 1

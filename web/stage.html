@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>LMC Games player</title>
+<script>
+addEventListener('message', async function load(event) {
+  if (event.source !== parent || event.origin !== location.origin || !(event.data instanceof ArrayBuffer)) return
+  removeEventListener('message', load)
+  try {
+    const stream = new Blob([event.data]).stream().pipeThrough(new DecompressionStream('gzip'))
+    const source = await new Response(stream).text()
+    document.open()
+    document.write(source)
+    document.close()
+    window.focus()
+  } catch {
+    parent.postMessage('player-error', '*')
+  }
+})
+parent.postMessage('player-ready', '*')
+</script>
