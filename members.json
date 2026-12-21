@@ -1,1 +1,11 @@
-{"version":"e04837a5-ac3c-47f0-ad4f-aacf32f0044f","members":[{"id":"owner","label":"Owner","active":true,"publicKey":"bDvwvyUpg8g8Kqszxw0pYbGPXPrUHIOJG1npmvy9M0I"}]}
+{
+  "version": "7a4f55aa-0e2f-4a99-abaa-97df4e04ba12",
+  "members": [
+    {
+      "id": "owner",
+      "label": "Owner",
+      "active": true,
+      "publicKey": "3wM8zVZgENB6GJwRhk3byrs09G4TP8oyRIcx8ERJwzU"
+    }
+  ]
+}
