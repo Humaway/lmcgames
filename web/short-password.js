@@ -1,5 +1,5 @@
 import { profiles, remember, forget, unsealCode, sealCode, readCode } from './device.js?v=6'
-import { signIn } from './library.js?v=7'
+import { signIn } from './library.js?v=8'
 
 const $=id=>document.getElementById(id)
 const dialog=$('deviceDialog'), profile=$('profile')

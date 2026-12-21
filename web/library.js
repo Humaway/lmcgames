@@ -51,9 +51,10 @@ async function matchGuest(directory,root){
     if(key.publicKey===member.publicKey)return {member,secret:key.secret}
   }
 }
+export const guestMinimum=8
 export async function signInGuest(directory,password){
   const phrase=password.trim().normalize('NFC')
-  if(directory.guestSalt&&[...phrase].length>=16&&phrase.length<=128){
+  if(directory.guestSalt&&[...phrase].length>=guestMinimum&&phrase.length<=128){
     const root=await guestRoot(directory.guestSalt,phrase)
     const match=await matchGuest(directory,root)
     if(match?.member.active){
@@ -65,7 +66,7 @@ export async function signInGuest(directory,password){
 }
 async function customGuest(directory,id,label,password){
   const phrase=password.trim().normalize('NFC')
-  if([...phrase].length<16||phrase.length>128)throw Error('Use 16 to 128 characters. Try several unrelated words.')
+  if([...phrase].length<guestMinimum||phrase.length>128)throw Error('Use '+guestMinimum+' to 128 characters for the guest code.')
   if(new Set(phrase).size<5)throw Error('Use a less predictable guest passphrase.')
   if(/^[\w-]{64}$/.test(phrase))throw Error('Choose a passphrase different from an access key.')
   if([label,...directory.members.map(m=>m.label)].some(name=>

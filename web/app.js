@@ -308,7 +308,7 @@ function edit(action,k){
     field('next',guest);field('again',guest)
     $('editTitle').textContent=action==='remove'?'Remove guest?':guest?(action==='add'?'Add guest code':'Change guest code'):'Replace owner key?'
     $('editHelp').textContent=action==='remove'?'Remove this guest from the next published directory?':guest?
-      'Choose a unique passphrase of at least 16 characters. Try four or more unrelated words. This guest can play every game, including future uploads.':
+      'Choose a unique code of at least '+window.arcadeAdapter.guestMinimum+' characters. This guest can play every game, including future uploads.':
       'Save the new owner file before publishing. Reconnect your browsers with that file to keep using a short password.'
   }
   $('save').classList.toggle('danger',action==='remove')
@@ -323,7 +323,8 @@ $('save').onclick=async()=>{
   const action=editAction,id=editKey.id,label=$('label').value.trim(),password=$('next').value,current=$('current').value
   if(action==='add' && !label)return message('editError','Choose a label for this guest.')
   if(window.arcadeAdapter&&action!=='remove'&&id!=='owner'){
-    if([...password.trim()].length<16)return message('editError','Use at least 16 characters for the guest code.')
+    const minimum=window.arcadeAdapter.guestMinimum
+    if([...password.trim().normalize('NFC')].length<minimum)return message('editError','Use at least '+minimum+' characters for the guest code.')
     if(password!==$('again').value)return message('editError','The guest codes do not match.')
   }
   if(action!=='remove' && !window.arcadeAdapter){

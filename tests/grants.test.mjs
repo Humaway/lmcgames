@@ -2,17 +2,18 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { issue, signIn, signInGuest, updateKey, pack, header, grantLibrary, openPreview, openGame } from '../web/library.js'
 
-test('Custom guest passphrases unlock the whole library and support replacement and disabling', async () => {
+test('Eight-character guest codes unlock the library and can be disabled or replaced with longer codes', async () => {
   const { privateCode, publicKey } = await issue()
   const directory = { version: crypto.randomUUID(), members: [{ id: 'owner', label: 'Owner', active: true, publicKey }] }
   const owner = await signIn(directory, privateCode)
-  const password = crypto.randomUUID(), replacement = crypto.randomUUID()
+  const password = 'Test!' + crypto.randomUUID().slice(0, 3), replacement = crypto.randomUUID()
+  const tooShort = password.slice(0, 7)
   const login = phrase => signInGuest(JSON.parse(JSON.stringify(directory)), phrase)
   const add = (label, password) => updateKey(owner, { action: 'add', label, password })
   const makeGame = title => pack(owner, { title }, Uint8Array.of(1), new TextEncoder().encode(title))
   const preview = game => game.subarray(0, header(game).offset)
   const before = await makeGame('Before')
-  await assert.rejects(add('Short', password.slice(0, 15)))
+  await assert.rejects(add('Short', tooShort))
   await add('Player', password)
   await assert.rejects(add('Duplicate', password))
   await grantLibrary(owner, [preview(before)])
@@ -32,6 +33,7 @@ test('Custom guest passphrases unlock the whole library and support replacement 
     return guest.id
   }
   const id = await playBoth(password)
+  await assert.rejects(updateKey(owner, { action: 'change', id, password: tooShort }))
   await updateKey(owner, { action: 'disable', id })
   await assert.rejects(login(password))
   await updateKey(owner, { action: 'enable', id })

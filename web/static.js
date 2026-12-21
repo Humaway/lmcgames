@@ -1,6 +1,6 @@
-import { signIn, signInGuest, listKeys, updateKey, grantLibrary, pack, header, openPreview, openGame } from './library.js?v=7'
+import { guestMinimum, signIn, signInGuest, listKeys, updateKey, grantLibrary, pack, header, openPreview, openGame } from './library.js?v=8'
 import { installPackager } from './package-game.js'
-import { installPasswords, onLock, resolveCode } from './short-password.js?v=7'
+import { installPasswords, onLock, resolveCode } from './short-password.js?v=8'
 
 const $=id=>document.getElementById(id)
 let session, expires, pendingAccess, localGames=[], partial=0
@@ -75,7 +75,7 @@ async function authenticate(access,password){
   let code
   try{code=await resolveCode(password)}
   catch(e){
-    if(access.guestSalt && password.trim().length>=16)return signInGuest(access,password)
+    if(access.guestSalt && password.trim().length>=guestMinimum)return signInGuest(access,password)
     throw Error('Check your password or guest code and try again.')
   }
   return signIn(access,code)
@@ -190,5 +190,5 @@ function show(owner,games,toast){
   }
   if(partial)toast('Some games could not open. Refresh or ask the owner to update access.')
 }
-window.arcadeAdapter={api,clear,setup,show,onLock}
-await import('./app.js?v=7')
+window.arcadeAdapter={api,clear,setup,show,onLock,guestMinimum}
+await import('./app.js?v=8')

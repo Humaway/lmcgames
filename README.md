@@ -5,7 +5,7 @@
 ## Give a guest access to every game
 
 1. Sign in as the owner and open **Passwords → Add guest code**.
-2. Pick a public label, such as Playtesters. Choose a separate passphrase of 16 to 128 characters and enter it twice. Use several unrelated words that you have never used for another account.
+2. Pick a public label, such as Playtesters. Choose a unique guest code of 8 to 128 characters and enter it twice. Longer codes are harder to guess.
 3. Select **Create guest code**, then **Download members.json**. Replace [members.json](members.json) at the root of the site and commit the change to `main`. Use the latest download if you made several changes.
 4. Once the site updates, give your guest only the passphrase. They can enter it directly on the [homepage](https://lmcgames.com) in any supported browser. The code opens the current library and new games prepared while the guest is enabled.
 
