@@ -20,7 +20,12 @@
 
 #newCode{padding:.8rem;border:1px solid #69e1ce;border-radius:10px;background:#070e25;font-family:monospace}#issued .secondary{width:100%}
 
-#renewGames p{margin:1rem 0 .35rem}#renewGames .secondary{width:100%;margin-top:.4rem;overflow-wrap:anywhere}
+.publishHint{padding:1rem 1.15rem;line-height:1.55;border-radius:12px;background:#132e43;border:1px solid #29566a}
+.publishHint strong{color:var(--mint)}
+.publishHint p{margin:.38rem 0 0;font-size:.95rem;color:#dce7fb}
+#guestReady .textLink{width:100%;margin:.6rem 0 -.65rem}
+#admin .accessNote{margin:1rem 0 0;font-size:.9rem}
+@media(max-width:440px){#editor .pass{padding-left:.8rem;gap:.4rem}#editor .pass>.i{display:none}}
 
 .textLink{color:var(--mint);font-size:.94rem;line-height:1.35;padding:.6rem .3rem;min-height:2.55rem;border-radius:6px;font-weight:600}
 .textLink:hover{text-decoration:underline;text-underline-offset:4px}

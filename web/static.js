@@ -1,6 +1,6 @@
-import { signIn, listKeys, updateKey, pack, header, openPreview, openGame } from './library.js?v=5'
+import { signIn, signInGuest, listKeys, updateKey, grantLibrary, pack, header, openPreview, openGame } from './library.js?v=7'
 import { installPackager } from './package-game.js'
-import { installPasswords, onLock, resolveCode } from './short-password.js?v=6'
+import { installPasswords, onLock, resolveCode } from './short-password.js?v=7'
 
 const $=id=>document.getElementById(id)
 let session, expires, pendingAccess, localGames=[], partial=0
@@ -22,7 +22,6 @@ function clear(){
   for(const g of localGames)URL.revokeObjectURL(g.cover)
   files.clear();localGames=[];partial=0
   $('pendingAccess').hidden=true
-  $('renewGames').replaceChildren()
   $('newCode').value=''
 }
 async function part(url,start,end){
@@ -40,21 +39,23 @@ async function readCard(url,active){
   const {offset}=header(data)
   if(offset>data.length)data=await part(url,0,offset-1)
   const rec=await openPreview(active,data)
-  if(session!==active||!rec)return
+  if(session!==active)return
+  if(!rec){partial++;return}
   const cover=URL.createObjectURL(new Blob([rec.cover],{type:'image/webp'}))
   const {id,title,description,genre,featured,key}=rec
-  files.set(id,{id,key,offset,url,parts:rec.parts,art:rec.cover})
+  files.set(id,{id,key,offset,url,parts:rec.parts,header:active.isOwner?data.slice(0,offset):null})
   localGames.push({id,title,description,genre,featured,cover,large:cover})
 }
 async function loadLibrary(active){
   const names=await json('./catalog.json')
   if(!Array.isArray(names))throw Error('Invalid catalogue.')
   const entries=names.filter(s=>typeof s==='string'&&/^[a-zA-Z0-9_.-]+\.lmc$/.test(s))
+  active.catalogue=JSON.stringify(entries)
   const load=async()=>{
     while(entries.length && active===session){
       const name=entries.shift()
       try{await readCard('./games/'+encodeURIComponent(name),active)}
-      catch{partial++}
+      catch{if(active===session)partial++}
     }
   }
   await Promise.all(Array.from({length:6},load))
@@ -69,34 +70,22 @@ async function gameBytes(active,info){
   const data=chunks.length===1?chunks[0]:new Uint8Array(await new Blob(chunks).arrayBuffer())
   return openGame(active,info,data)
 }
-function offerExports(){
-  const root=$('renewGames')
-  root.replaceChildren()
-  if(!localGames.length)return
-  const note=document.createElement('p')
-  note.textContent='To give new or replaced codes access to existing games, download each updated game below. Replace the matching files in games/ when you publish the directory.'
-  root.append(note)
-  for(const game of localGames){
-    const btn=document.createElement('button')
-    btn.textContent='Update '+game.title
-    btn.className='secondary'
-    btn.onclick=async()=>{
-      btn.disabled=true
-      const active=session
-      try{
-        check()
-        const {id,title,description,genre,featured}=game
-        const info=files.get(id)
-        btn.textContent='Preparing '+title+'…'
-        const compressed=await gameBytes(active,info)
-        const data=await pack(active,{title,description,genre,featured},info.art,new Uint8Array(compressed))
-        if(active!==session)throw Error('Access changed. Try again.')
-        save(new Blob([data],{type:'application/octet-stream'}),info.url.split('/').pop())
-        btn.textContent='Download '+title+' again'
-      }catch{btn.textContent='Retry '+game.title}
-      finally{btn.disabled=false}
-    }
-    root.append(btn)
+async function authenticate(access,password){
+  // Owner key files, local short passwords and guest passphrases share one field.
+  let code
+  try{code=await resolveCode(password)}
+  catch(e){
+    if(access.guestSalt && password.trim().length>=16)return signInGuest(access,password)
+    throw Error('Check your password or guest code and try again.')
+  }
+  return signIn(access,code)
+}
+async function verifyLibrary(active){
+  if(partial)throw Error('Some games could not load. Refresh the library before sharing access.')
+  const [directory,names]=await Promise.all([json('./members.json'),json('./catalog.json')])
+  const entries=names.filter(s=>typeof s==='string'&&/^[a-zA-Z0-9_.-]+\.lmc$/.test(s))
+  if(directory.version!==active.originalVersion||JSON.stringify(entries)!==active.catalogue){
+    throw Error('The library has changed. Refresh and sign in again before updating access.')
   }
 }
 async function api(path,body){
@@ -106,7 +95,7 @@ async function api(path,body){
     clear()
     if(!globalThis.isSecureContext || !crypto.subtle)throw Error('Open this page over HTTPS to unlock games.')
     const access=await json('./members.json')
-    session=await signIn(access,await resolveCode(body.password))
+    session=await authenticate(access,body.password)
     session.originalVersion=access.version
     expires=Date.now()+8*3600000
     try{await loadLibrary(session)}
@@ -132,18 +121,30 @@ async function api(path,body){
       const ownerKey=active.directory.members.find(m=>m.id==='owner').publicKey
       body={...body,current:await resolveCode(body.current,ownerKey)}
     }
+    const sharing=['add','change','enable'].includes(body.action)
+    if(sharing)await verifyLibrary(active)
+    if(body.id!=='owner'&&['add','change'].includes(body.action)&&!body.password)throw Error('Choose a guest passphrase.')
     const newCode=await updateKey(draft,body)
+    if(sharing)await grantLibrary(draft,[...files.values()].map(info=>info.header))
     const file=draft.directory
     if(active!==session)throw Error('The library was locked.')
     pendingAccess=new Blob([JSON.stringify(file)+'\n'],{type:'application/json'})
     session=draft
     $('pendingAccess').hidden=false
-    offerExports()
+    $('accessStatus').textContent=sharing?
+      'All enabled guests can play the full library once you replace members.json in the site root.':
+      'Replace members.json in the site root to publish this change.'
     if(newCode){
       $('copyCode').textContent='Copy code'
       $('issued').querySelector('details').open=false
       $('newCode').value=newCode
       $('issued').showModal()
+    }else if(body.action==='add'||body.action==='change'){
+      const count=localGames.length
+      const disabled=body.id&&!file.members.find(m=>m.id===body.id)?.active
+      $('guestInfo').textContent=disabled?'This guest is still disabled. Enable them and publish the latest file when you are ready.':
+        'This code covers '+(count===1?'1 game':count+' games')+' and future uploads. Guests type it directly at lmcgames.com.'
+      $('guestReady').showModal()
     }
     return {ok:true}
   }
@@ -176,7 +177,7 @@ function setup({toast,preview,refresh,clearPasswords}){
   $('copyCode').onclick=async()=>{
     try{await navigator.clipboard.writeText($('newCode').value);$('copyCode').textContent='Copied'}catch{$('newCode').select();$('copyCode').textContent='Press Ctrl+C to copy'}
   }
-  $('exportAccess').onclick=()=>{if(pendingAccess)save(pendingAccess,'members.json')}
+  $('guestDownload').onclick=$('exportAccess').onclick=()=>{if(pendingAccess)save(pendingAccess,'members.json')}
   $('admin').addEventListener('close',()=>{if(pendingAccess)toast('Upload the latest members.json to publish these changes.')})
 }
 function show(owner,games,toast){
@@ -187,7 +188,7 @@ function show(owner,games,toast){
     $('first').className='secondary'
     $('localHint').textContent='Your original file stays on this device.'
   }
-  if(partial)toast('Some games need a fresh export for this code.')
+  if(partial)toast('Some games could not open. Refresh or ask the owner to update access.')
 }
 window.arcadeAdapter={api,clear,setup,show,onLock}
-await import('./app.js?v=6')
+await import('./app.js?v=7')

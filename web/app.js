@@ -106,7 +106,7 @@ async function enter(){
   if(btn.disabled)return
   if(btn.dataset.retry){delete btn.dataset.retry;btn.disabled=true;return refresh()}
   const password=$('password').value,code=$('code').value
-  if(!password)return message('loginError','Enter your password.')
+  if(!password)return message('loginError',window.arcadeAdapter?'Enter your password or guest code.':'Enter your password.')
   if(setup){
     if(setup==='code' && !code)return message('loginError','Enter the setup code from your host.')
     if(password.trim().length<12)return message('loginError','Use at least 12 characters.')
@@ -277,7 +277,7 @@ async function keys(){
     for (const k of result.keys){
       const row=node('div','keyRow'),name=node('div'),actions=node('div','keyActions')
       name.append(node('strong','',k.label),node('small',k.active?'':'off',k.id==='owner'?'Administrator':k.active?'Enabled':'Disabled'))
-      actions.append(button(window.arcadeAdapter?'Replace code':'Change',()=>edit('change',k)))
+      actions.append(button(window.arcadeAdapter?(k.id==='owner'?'Replace owner key':'Change code'):'Change',()=>edit('change',k)))
       if(k.id!=='owner'){
         const toggle=button(k.active?'Disable':'Enable',async()=>{
           toggle.disabled=true
@@ -300,27 +300,32 @@ function edit(action,k){
   $('editHelp').textContent=action==='add'?'Give this guest password a name. Use at least 12 characters.':
     action==='remove'?'Remove “'+k.label+'” and sign out everyone using it?':
     'Set a new password of at least 12 characters for “'+k.label+'”. Current sessions will end.'
-  if(window.arcadeAdapter && action!=='add')$('editHelp').textContent=action==='remove'?'Remove this password from the next release?':'Choose at least 12 characters. Changes take effect when you publish the new access file.'
   clearPasswords('editor');$('label').value=''
   hide($('editor'),action==='remove');hide($('label'),action!=='add')
   field('current',k.id==='owner')
   if(window.arcadeAdapter){
-    field('next',false);field('again',false)
-    if(action==='change'&&k.id!=='owner')hide($('editor'))
-    $('editTitle').textContent=action==='add'?'Create guest code':action==='change'?'Replace access code?':'Remove access code?'
-    $('editHelp').textContent=action==='add'?'Use a public nickname, not a real name. New guests can play games packaged with their code. Re-export older games to share them.':action==='change'?'Keep your original game files. You will need to package them again for the new code.':'This code will no longer appear in the next directory.'
+    const guest=k.id!=='owner'&&action!=='remove'
+    field('next',guest);field('again',guest)
+    $('editTitle').textContent=action==='remove'?'Remove guest?':guest?(action==='add'?'Add guest code':'Change guest code'):'Replace owner key?'
+    $('editHelp').textContent=action==='remove'?'Remove this guest from the next published directory?':guest?
+      'Choose a unique passphrase of at least 16 characters. Try four or more unrelated words. This guest can play every game, including future uploads.':
+      'Save the new owner file before publishing. Reconnect your browsers with that file to keep using a short password.'
   }
   $('save').classList.toggle('danger',action==='remove')
   $('save').textContent=action==='remove'?'Remove password':'Save password'
-  if(window.arcadeAdapter)$('save').textContent=action==='remove'?'Remove code':action==='change'?'Generate replacement':'Generate access code'
+  if(window.arcadeAdapter)$('save').textContent=action==='remove'?'Remove guest':k.id==='owner'?'Replace owner key':action==='add'?'Create guest code':'Change guest code'
   message('editError');$('edit').showModal()
-  $(action==='remove'?'save':action==='add'?'label':k.id==='owner'?'current':window.arcadeAdapter?'save':'next').focus()
+  $(action==='remove'?'save':action==='add'?'label':k.id==='owner'?'current':'next').focus()
 }
 $('edit').onclose=()=>clearPasswords('editor')
 $('editor').onkeydown=e=>{if(e.key==='Enter' && e.target.tagName==='INPUT')$('save').click()}
 $('save').onclick=async()=>{
   const action=editAction,id=editKey.id,label=$('label').value.trim(),password=$('next').value,current=$('current').value
-  if(action==='add' && !label)return message('editError','Give the password a name.')
+  if(action==='add' && !label)return message('editError','Choose a label for this guest.')
+  if(window.arcadeAdapter&&action!=='remove'&&id!=='owner'){
+    if([...password.trim()].length<16)return message('editError','Use at least 16 characters for the guest code.')
+    if(password!==$('again').value)return message('editError','The guest codes do not match.')
+  }
   if(action!=='remove' && !window.arcadeAdapter){
     if(password.trim().length<12)return message('editError','Use at least 12 characters.')
     if(password!==$('again').value)return message('editError','The passwords do not match.')

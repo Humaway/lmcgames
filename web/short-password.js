@@ -1,5 +1,5 @@
 import { profiles, remember, forget, unsealCode, sealCode, readCode } from './device.js?v=6'
-import { signIn } from './library.js?v=5'
+import { signIn } from './library.js?v=7'
 
 const $=id=>document.getElementById(id)
 const dialog=$('deviceDialog'), profile=$('profile')
@@ -17,8 +17,8 @@ function display(list,preferred){
   profile.replaceChildren(...list.map(p=>new Option(p.label,p.publicKey)))
   if(list.some(p=>p.publicKey===preferred))profile.value=preferred
   profile.hidden=list.length<2
-  $('intro').textContent=list.length?'Enter your password to play.':'Enter your access code to play.'
-  $('password').placeholder=list.length?'Password':'Access code'
+  $('intro').textContent='Enter your password or guest code to play.'
+  $('password').placeholder='Password or guest code'
   $('password').setAttribute('aria-label',$('password').placeholder)
   setup.querySelector('span').textContent=list.length?'Manage short password':'Set up a short password'
   setup.hidden=false

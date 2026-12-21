@@ -11,8 +11,8 @@
 <title>LMC Games</title>
 <link rel="icon" href="./web/pad.svg?v=5" type="image/svg+xml">
 <link rel="stylesheet" href="./web/style.css?v=6">
-<link rel="stylesheet" href="./web/packager.css?v=6">
-<script type="module" src="./web/static.js?v=6"></script>
+<link rel="stylesheet" href="./web/packager.css?v=7">
+<script type="module" src="./web/static.js?v=7"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
@@ -36,7 +36,7 @@
       <svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><img width="108" height="70" src="./web/pad.svg?v=5" alt=""><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>
     </div>
     <h1 id="welcome"><svg class="mark" role="img" aria-label="LMC Games" viewBox="0 0 68.75 10"><use href="#brand"/></svg></h1>
-    <p id="intro">Enter your password to play.</p>
+    <p id="intro">Enter your password or guest code to play.</p>
     <div id="credentials">
       <select id="profile" aria-label="Player on this browser" hidden></select>
       <div class="pass" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="code" type="password" maxlength="128" placeholder="One-time setup code" aria-label="One-time setup code" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
@@ -101,27 +101,35 @@
 </dialog>
 <dialog id="admin" class="panel modal">
   <div class="sectionHead"><h2>Passwords</h2><button class="bare" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <p class="muted">To change a short password, sign out and choose <strong>Manage short password</strong>. The codes below control access to game files. Publish code changes by replacing members.json in the site root.</p>
+  <p class="muted">Each enabled guest gets the entire library. Guests enter their code on the homepage. Only the owner can manage access and add games.</p>
   <div id="keys"></div>
   <button class="secondary" id="add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add guest code</button>
-  <div id="pendingAccess" hidden><strong>Changes ready to publish</strong><p>Replace members.json in the site root with this download. Use the latest copy. Earlier downloads and older game versions cannot be revoked.</p><button class="primary" id="exportAccess">Download members.json</button><div id="renewGames"></div></div>
+  <div id="pendingAccess" hidden><strong>Changes ready to publish</strong><p id="accessStatus"></p><button class="primary" id="exportAccess">Download members.json</button></div>
+  <p class="muted accessNote">To change your own short password, sign out and select <strong>Manage short password</strong>.</p>
   <p id="adminError" class="notice" role="alert" hidden></p>
 </dialog>
 <dialog id="edit" class="panel modal">
   <div class="sectionHead"><h2 id="editTitle">Add password</h2><button class="bare" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <p id="editHelp" class="muted"></p>
   <div id="editor">
-    <input id="label" maxlength="40" placeholder="Public label, e.g. Playtesters" aria-label="Password name" autocomplete="off">
+    <input id="label" maxlength="40" placeholder="Public label, e.g. Playtesters" aria-label="Public guest label" autocomplete="off">
     <div class="pass" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="current" type="password" maxlength="128" placeholder="Current owner code" aria-label="Current owner code" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
-    <div class="pass" ><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="next" type="password" maxlength="128" placeholder="New password" aria-label="New password" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
-    <div class="pass" ><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="again" type="password" maxlength="128" placeholder="Confirm new password" aria-label="Confirm new password" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+    <div class="pass" ><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="next" type="password" maxlength="128" placeholder="Guest code (16+ characters)" aria-label="Guest code (16+ characters)" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+    <div class="pass" ><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="again" type="password" maxlength="128" placeholder="Confirm guest code" aria-label="Confirm guest code" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
   </div>
   <p id="editError" class="notice" role="alert" hidden></p>
   <button class="primary" id="save">Save password</button>
 </dialog>
+<dialog class="panel modal" id="guestReady" aria-labelledby="guestTitle">
+  <div class="sectionHead"><h2 id="guestTitle">Guest code ready</h2><button class="bare" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <p id="guestInfo" class="muted"></p>
+  <div class="publishHint"><strong>Publish to activate</strong><p>Download this file and replace <code>members.json</code> in the site root. Your games stay as they are. Once the site updates, share the code privately.</p></div>
+  <button class="primary" id="guestDownload">Download members.json</button>
+  <button class="textLink" data-close>Back to passwords</button>
+</dialog>
 <dialog class="panel modal" id="issued">
 <div class="sectionHead"><h2>Save your private file</h2></div>
-<p class="muted">Download this file for the player. They can choose <strong>Set up a short password</strong> when signing in. Keep this file private.</p>
+<p class="muted">Keep this new owner file private. After publishing, use it to set up your short password again.</p>
 <button class="primary" id="downloadCode">Download private .txt file</button>
 <details><summary>Show access code</summary>
 <input id="newCode" type="text" readonly autocomplete="off" aria-label="Generated private code" data-1p-ignore data-lpignore="true">
