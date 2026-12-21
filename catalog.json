@@ -1,0 +1,10 @@
+---
+layout: null
+---
+[{%- assign first_game = true -%}
+{%- for f in site.static_files -%}
+{%- if f.extname == ".lmc" and f.path contains "/games/" -%}
+{%- unless first_game -%},{%- endunless -%}{{ f.name | jsonify }}
+{%- assign first_game = false -%}
+{%- endif -%}
+{%- endfor -%}]

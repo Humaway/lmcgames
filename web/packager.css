@@ -1,0 +1,21 @@
+#packageDialog{width:min(92vw,33rem)}
+#packageDialog .muted{margin:.55rem 0 1.1rem}
+#packSelect{width:100%;border:1px dashed #6d9dbe;color:var(--mint);padding:1.15rem;min-height:3.3rem;background:#142641}
+#packSelect.over,#packSelect:hover{border-color:var(--mint);background:#17394b}
+#packName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#packFields{margin-top:1rem;display:grid;gap:.85rem}
+#packFields label{display:grid;gap:.4rem;font-size:.94rem;font-weight:600}
+#packFields input:not([type="checkbox"]),#packFields textarea{width:100%;font:400 1rem/1.4 "Segoe UI",system-ui,sans-serif;color:var(--fg);padding:.62rem .85rem;border-radius:10px;background:var(--deep);border:1px solid #465778;resize:vertical;min-width:0}
+#packFields input:focus-visible,#packFields textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#packFields .packCheck{display:flex;align-items:center;gap:.6rem;cursor:pointer}
+#packFeature{accent-color:var(--mint);flex:none;padding:0;margin:0;width:1.15rem;height:1.15rem}
+.packCover,.packActions{display:flex;gap:.9rem;align-items:center}
+.packCover img{width:45%;height:auto;border-radius:10px;object-fit:cover;aspect-ratio:16/9}
+#packChange{font-size:.92rem;padding:.56rem .85rem}
+#packSize{display:block;margin-top:.4rem;font-size:.875rem;color:var(--muted)}
+.packActions{align-items:stretch;margin-top:.3rem}
+#packageDialog .primary{margin:0;padding:.75rem .8rem;line-height:1.3;flex:1}
+#packSuccess{padding:.85rem 1rem;margin-top:1rem;border-radius:12px;line-height:1.45;background:#173d49;color:#bcf7eb}
+@media(max-width:420px){.packActions{flex-direction:column;gap:.6rem}.packCover{gap:.65rem}#packChange{font-size:.875rem;padding:.5rem}}
+
+#newCode{padding:.8rem;border:1px solid #69e1ce;border-radius:10px;background:#070e25;font-family:monospace}#issued .secondary{width:100%}

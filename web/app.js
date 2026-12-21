@@ -45,6 +45,7 @@ for(const dialog of document.querySelectorAll('.modal')) {
   })
 }
 async function api(path,body,binary=false){
+  if(window.arcadeAdapter)return window.arcadeAdapter.api(path,body)
   const options={cache:'no-store',credentials:'same-origin',redirect:'error'}
   if(body) Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-LMC':'1'},body:JSON.stringify(body)})
   let r
@@ -59,6 +60,7 @@ async function api(path,body,binary=false){
   return data
 }
 function lock(mode=false,problem=''){
+  window.arcadeAdapter?.clear()
   signed=false;owner=false;setup=mode
   clearInterval(heartbeat)
   for(const d of document.querySelectorAll('dialog[open]'))d.close()
@@ -90,6 +92,7 @@ async function refresh(){
     hide($('gate'));hide($('library'),false)
     hide($('manage'),!owner);hide($('try'),!owner||!games.length)
     home()
+    window.arcadeAdapter?.show(owner,games,toast)
     clearInterval(heartbeat);heartbeat=setInterval(health,30000)
   } catch(err){
     lock(false,err.message)
@@ -141,7 +144,7 @@ function home(){
   document.body.classList.toggle('populated',!!games.length)
   hide($('empty'),!!games.length);hide($('collection'),!games.length)
   if(!games.length){
-    $('emptyText').textContent=owner?'Add your HTML files to the games folder in your connected GitHub repository. You can also try a file here before publishing.':'No games have been published yet.'
+    $('emptyText').textContent=owner?'Add your HTML files to the games folder in your connected repository. You can also try a file here before publishing.':'No games have been published yet.'
     hide($('first'),!owner);hide($('localHint'),!owner)
     return
   }
@@ -177,7 +180,8 @@ function render(){
     img.alt='';img.width=480;img.height=270;img.decoding='async'
     img.loading=i<3?'eager':'lazy'
     img.sizes='(max-width:650px) 91vw, (max-width:900px) 44vw, (max-width:1320px) 30vw, 385px'
-    img.srcset=g.cover+' 480w, '+g.large+' 960w';img.src=g.cover
+    if(g.cover!==g.large)img.srcset=g.cover+' 480w, '+g.large+' 960w'
+    img.src=g.cover
     art.append(img,icon('play'))
     const text=node('span','cardText')
     if(g.genre!=='Other')text.append(node('small','',g.genre))
@@ -217,7 +221,7 @@ async function play(game,file){
   $('player').showModal();message('playerStatus','Loading game…')
   const iframe=document.createElement('iframe')
   iframe.setAttribute('sandbox','allow-scripts allow-pointer-lock')
-  iframe.title=game.title;iframe.src='/stage'
+  iframe.title=game.title;iframe.src=window.arcadeAdapter?'./web/stage.html?v=4':'/stage'
   frame=iframe;$('screen').append(iframe)
   timer=setTimeout(()=>{if(run===gameRun)message('playerStatus','The player could not start. Close it and try again.')},20000)
   try{
@@ -280,20 +284,28 @@ function edit(action,k){
   $('editHelp').textContent=action==='add'?'Give this guest password a name. Use at least 12 characters.':
     action==='remove'?'Remove “'+k.label+'” and sign out everyone using it?':
     'Set a new password of at least 12 characters for “'+k.label+'”. Current sessions will end.'
+  if(window.arcadeAdapter && action!=='add')$('editHelp').textContent=action==='remove'?'Remove this password from the next release?':'Choose at least 12 characters. Changes take effect when you publish the new access file.'
   clearPasswords('editor');$('label').value=''
   hide($('editor'),action==='remove');hide($('label'),action!=='add')
   field('current',k.id==='owner')
+  if(window.arcadeAdapter){
+    field('next',false);field('again',false)
+    if(action==='change'&&k.id!=='owner')hide($('editor'))
+    $('editTitle').textContent=action==='add'?'Create guest code':action==='change'?'Replace access code?':'Remove access code?'
+    $('editHelp').textContent=action==='add'?'Use a public nickname, not a real name. New guests can play games packaged with their code. Re-export older games to share them.':action==='change'?'Keep your original game files. You will need to package them again for the new code.':'This code will no longer appear in the next directory.'
+  }
   $('save').classList.toggle('danger',action==='remove')
   $('save').textContent=action==='remove'?'Remove password':'Save password'
+  if(window.arcadeAdapter)$('save').textContent=action==='remove'?'Remove code':action==='change'?'Generate replacement':'Generate access code'
   message('editError');$('edit').showModal()
-  $(action==='remove'?'save':action==='add'?'label':k.id==='owner'?'current':'next').focus()
+  $(action==='remove'?'save':action==='add'?'label':k.id==='owner'?'current':window.arcadeAdapter?'save':'next').focus()
 }
 $('edit').onclose=()=>clearPasswords('editor')
 $('editor').onkeydown=e=>{if(e.key==='Enter' && e.target.tagName==='INPUT')$('save').click()}
 $('save').onclick=async()=>{
   const action=editAction,id=editKey.id,label=$('label').value.trim(),password=$('next').value,current=$('current').value
   if(action==='add' && !label)return message('editError','Give the password a name.')
-  if(action!=='remove'){
+  if(action!=='remove' && !window.arcadeAdapter){
     if(password.trim().length<12)return message('editError','Use at least 12 characters.')
     if(password!==$('again').value)return message('editError','The passwords do not match.')
   }
@@ -306,4 +318,5 @@ $('save').onclick=async()=>{
   }catch(e){message('editError',e.message)}
   finally{$('save').disabled=false}
 }
+window.arcadeAdapter?.setup({toast,preview:previewFile})
 refresh()

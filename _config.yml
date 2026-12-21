@@ -1,0 +1,17 @@
+title: LMC Games
+plugins: []
+exclude:
+  - README.md
+  - scripts
+  - tests
+  - drizzle
+  - worker
+  - package.json
+  - render.yaml
+  - web/index.html
+  - games/README.md
+  - node_modules
+  - dist
+  - "*.htm"
+  - "games/*.html"
+  - "games/**/*.html"

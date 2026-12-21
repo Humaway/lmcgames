@@ -1,5 +1,9 @@
-# Add your own games
+# Game packages
 
-Upload a standalone HTML file here. Give the cover image the same base name, e.g. `Orbit.html` and `Orbit.webp`. Commit both files to your connected branch. You can also use a subfolder with `index.html` and `cover.webp`.
+Only upload encrypted `.lmc` files here. This folder is public.
 
-The catalogue reads the HTML title and description. See the project README for optional metadata and the file limits. Keep this repository private.
+1. Sign in as the owner at [LMC Games](https://lmcgames.com).
+2. Choose **Prepare a game**, select a standalone HTML game, check its title, description and cover, then select **Encrypt & download**.
+3. Upload the resulting `.lmc` file here and commit to `main`. The catalogue updates on the next successful deployment.
+
+Keep original HTML files and password notes off this site. The root [setup guide](../README.md) describes password management.

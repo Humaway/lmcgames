@@ -63,7 +63,7 @@ function session(response) {
 }
 
 for (const hosted of [false, true]) {
-  const name = hosted ? 'Private hosted' : 'GitHub production'
+  const name = hosted ? 'Private hosted' : 'Node production'
   test(name + ' setup requires its own authorization and can only run once', async t => {
     const { env, call, setup, state } = await fixture(t, hosted)
     const password = secret()

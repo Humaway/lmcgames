@@ -31,7 +31,7 @@ for (const [url, raw] of files) {
 }
 const version=hash(JSON.stringify(pages)+hash(assets['/valley.webp']))
 pages['index.html']=pages['index.html'].replaceAll('!VERSION!',version)
-pages['style.css']=pages['style.css'].replaceAll('!VERSION!',version)
+pages['style.css']=pages['style.css'].replaceAll('../assets/','/').replaceAll('?v=4','?v='+version)
 const config={hosted,assets,covers,games,pages,version}
 const source=await content('worker/index.js')
 await writeFile('dist/server/index.js','const release = '+JSON.stringify(config)+';\n'+source)
