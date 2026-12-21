@@ -22,7 +22,7 @@ To replace a game, rename its new encrypted file to the previous filename and re
 3. Select **Download members.json**. Replace the root [members.json](members.json) with that file, keeping the exact name. It contains only public keys, IDs, labels and enabled flags. Never commit a private code.
 4. Commit the change to the main branch. Changes go live when the site rebuilds. Refresh and sign in again before packaging games. Changes made without replacing the public directory will be lost.
 
-**Adding or replacing a code** requires a fresh export of any games you wish to share with that code. Keep your original files. If you replace the owner code, earlier packages will need to be exported again as well.
+**Adding or replacing a code** requires a fresh export of any games you wish to share with that code. Before leaving the Passwords panel, use the **Update** button for each game. Replace the corresponding files in the games folder, keeping the exact filenames, and publish the new directory. For an owner code change, download the updated game packages before publishing the directory. Keep your original files in a private location.
 
 ### What stays private
 
