@@ -78,6 +78,7 @@ function lock(mode=false,problem=''){
   $('enter').querySelector('span').textContent=setup?'Create owner password':'Enter arcade'
   $('enter').disabled=setup==='blocked'
   message('loginError',setup==='blocked'?'Owner setup is unavailable. Check your private hosting settings.':problem)
+  window.arcadeAdapter?.onLock?.()
 }
 async function health(){
   if(!signed)return
@@ -196,11 +197,28 @@ $('query').oninput=render
 $('reset').onclick=()=>{$('query').value='';filter='';render()}
 
 let gameRun=0, frame, pending, ready=false, timer
+const gameView=$('gameView'),player=$('player')
+function leaveFullscreen(){
+  if((document.fullscreenElement||document.webkitFullscreenElement)!==gameView)return
+  try{
+    const exit=document.exitFullscreen||document.webkitExitFullscreen
+    exit?.call(document)?.catch(()=>{})
+  }catch{/* The browser may already be closing fullscreen. */}
+}
+function fillScreen(){
+  // A dialog cannot itself enter fullscreen. Its inner view can, while the
+  // dialog still fills the viewport if fullscreen is unavailable or declined.
+  const request=gameView.requestFullscreen||gameView.webkitRequestFullscreen
+  try{request?.call(gameView)?.catch(()=>{})}catch{}
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange']){
+  document.addEventListener(event,()=>{if(!player.open)leaveFullscreen()})
+}
 function stopGame(){
   gameRun++;clearTimeout(timer)
   pending=null;frame=null;ready=false
-  $('screen').replaceChildren();$('now').textContent=''
-  if(document.fullscreenElement=== $('player'))document.exitFullscreen().catch(()=>{})
+  $('screen').replaceChildren();player.setAttribute('aria-label','Game player')
+  leaveFullscreen()
 }
 function launch(){
   if(!pending || !ready || !frame)return
@@ -217,8 +235,10 @@ window.addEventListener('message',ev=>{
 async function play(game,file){
   stopGame()
   const run=gameRun
-  $('now').textContent=game.title
-  $('player').showModal();message('playerStatus','Loading game…')
+  player.setAttribute('aria-label',game.title)
+  player.showModal()
+  fillScreen()
+  message('playerStatus','Loading game…')
   const iframe=document.createElement('iframe')
   iframe.setAttribute('sandbox','allow-scripts allow-pointer-lock')
   iframe.setAttribute('allow','xr-spatial-tracking *; gamepad *; fullscreen *')
@@ -231,13 +251,8 @@ async function play(game,file){
     pending=bytes;launch()
   }catch(e){if(run===gameRun){clearTimeout(timer);message('playerStatus',e.message)}}
 }
-$('player').onclose=stopGame
-$('exit').onclick=()=>$('player').close()
-hide($('expand'),!document.fullscreenEnabled)
-$('expand').onclick=async()=>{
-  try{if(document.fullscreenElement)await document.exitFullscreen();else await $('player').requestFullscreen();frame?.focus()}
-  catch{message('playerStatus','Fullscreen is unavailable on this device.');setTimeout(()=>hide($('playerStatus')),2500)}
-}
+player.onclose=()=>{if(!player.open)stopGame()}
+$('exit').onclick=()=>player.close()
 $('first').onclick=$('try').onclick=()=>{message('previewError');$('preview').showModal()}
 $('drop').onclick=()=>$('file').click()
 $('file').onchange=()=>{previewFile($('file').files[0]);$('file').value=''}
@@ -262,7 +277,7 @@ async function keys(){
     for (const k of result.keys){
       const row=node('div','keyRow'),name=node('div'),actions=node('div','keyActions')
       name.append(node('strong','',k.label),node('small',k.active?'':'off',k.id==='owner'?'Administrator':k.active?'Enabled':'Disabled'))
-      actions.append(button('Change',()=>edit('change',k)))
+      actions.append(button(window.arcadeAdapter?'Replace code':'Change',()=>edit('change',k)))
       if(k.id!=='owner'){
         const toggle=button(k.active?'Disable':'Enable',async()=>{
           toggle.disabled=true
@@ -319,5 +334,5 @@ $('save').onclick=async()=>{
   }catch(e){message('editError',e.message)}
   finally{$('save').disabled=false}
 }
-window.arcadeAdapter?.setup({toast,preview:previewFile})
+window.arcadeAdapter?.setup({toast,preview:previewFile,refresh,clearPasswords})
 refresh()

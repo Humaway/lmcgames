@@ -19,7 +19,7 @@
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m12 11 9-9m-3 3 3 3m-6 0 2 2"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-<symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
 <symbol id="i-preview" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M10 0h4v5h2v3h3v2h5v4h-5v2h-3v3h-2v5h-4v-5H8v-3H5v-2H0v-4h5V8h3V5h2z"/></symbol>
@@ -103,10 +103,12 @@
   <h3>Publish a game</h3>
   <p class="muted">Once hosting is connected, add your HTML file to the private repository’s <code>games/</code> folder. Include a matching image such as <code>Orbit.webp</code> for <code>Orbit.html</code>. Commit both to update the library.</p>
 </dialog>
-<dialog id="player">
-  <div class="playbar"><strong id="now"></strong><button class="bare" id="expand" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button><button class="bare" id="exit" aria-label="Close game" title="Close game"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <div id="screen"></div>
-  <div id="playerStatus" role="status">Loading game…</div>
+<dialog id="player" aria-label="Game player">
+  <div id="gameView">
+    <button id="exit" type="button" aria-label="Back to library" title="Back to library"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div id="screen"></div>
+    <div id="playerStatus" role="status">Loading game…</div>
+  </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 </body>

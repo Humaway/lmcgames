@@ -10,9 +10,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>LMC Games</title>
 <link rel="icon" href="./web/pad.svg?v=5" type="image/svg+xml">
-<link rel="stylesheet" href="./web/style.css?v=5">
-<link rel="stylesheet" href="./web/packager.css?v=5">
-<script type="module" src="./web/static.js?v=5"></script>
+<link rel="stylesheet" href="./web/style.css?v=6">
+<link rel="stylesheet" href="./web/packager.css?v=6">
+<script type="module" src="./web/static.js?v=6"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
@@ -23,7 +23,7 @@
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m12 11 9-9m-3 3 3 3m-6 0 2 2"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-<symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
 <symbol id="i-preview" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M10 0h4v5h2v3h3v2h5v4h-5v2h-3v3h-2v5h-4v-5H8v-3H5v-2H0v-4h5V8h3V5h2z"/></symbol>
@@ -38,12 +38,14 @@
     <h1 id="welcome"><svg class="mark" role="img" aria-label="LMC Games" viewBox="0 0 68.75 10"><use href="#brand"/></svg></h1>
     <p id="intro">Enter your password to play.</p>
     <div id="credentials">
+      <select id="profile" aria-label="Player on this browser" hidden></select>
       <div class="pass" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="code" type="password" maxlength="128" placeholder="One-time setup code" aria-label="One-time setup code" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
       <div class="pass" ><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="password" type="password" maxlength="128" placeholder="Password" aria-label="Password" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
       <div class="pass" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="confirm" type="password" maxlength="128" placeholder="Confirm password" aria-label="Confirm password" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
       <p class="notice" role="alert" id="loginError" hidden></p>
       <button class="primary" id="enter" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Enter arcade</span></button>
     </div>
+    <button class="textLink" id="deviceSetup" hidden><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>Set up a short password</span></button>
     <noscript>Enable JavaScript to open LMC Games.</noscript>
   </section>
 </main>
@@ -81,9 +83,25 @@
     </section>
   </div>
 </main>
+<dialog id="deviceDialog" class="panel modal" aria-labelledby="deviceTitle">
+  <div class="sectionHead"><h2 id="deviceTitle">Set up a short password</h2><button class="bare" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <p class="muted" id="deviceHint">Choose your private text file once. Next time, just enter your password in this browser.</p>
+  <div id="deviceFields">
+    <input id="keyFile" type="file" accept=".txt,text/plain" hidden>
+    <button id="pickKey" class="secondary"><svg class="i" aria-hidden="true"><use href="#i-preview"/></svg><span>Choose private .txt file</span></button>
+    <div class="pass" hidden><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><input id="setupSecret" type="password" placeholder="Paste access code" aria-label="Paste access code" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+    <button class="textLink" id="switchSetup">Paste an access code instead</button>
+    <div class="pass"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="shortPass" type="password" maxlength="63" placeholder="New password (6+ characters)" aria-label="New password, at least 6 characters" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+    <div class="pass"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><input id="shortConfirm" type="password" maxlength="63" placeholder="Confirm password" aria-label="Confirm password" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><button type="button" class="bare show" aria-label="Show password" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+  </div>
+  <small>Use a trusted device. Your access code stays encrypted in this browser. Keep your file safe for recovery.</small>
+  <p class="notice" role="alert" id="deviceError" hidden></p>
+  <button id="storeShort" class="primary">Save and enter arcade</button>
+  <button class="textLink" id="forgetLocal" hidden>Forget this player on this browser</button>
+</dialog>
 <dialog id="admin" class="panel modal">
   <div class="sectionHead"><h2>Passwords</h2><button class="bare" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <p class="muted">Add guests before preparing games. Publish changes by replacing members.json in the site root. Only public labels and public keys are listed.</p>
+  <p class="muted">To change a short password, sign out and choose <strong>Manage short password</strong>. The codes below control access to game files. Publish code changes by replacing members.json in the site root.</p>
   <div id="keys"></div>
   <button class="secondary" id="add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add guest code</button>
   <div id="pendingAccess" hidden><strong>Changes ready to publish</strong><p>Replace members.json in the site root with this download. Use the latest copy. Earlier downloads and older game versions cannot be revoked.</p><button class="primary" id="exportAccess">Download members.json</button><div id="renewGames"></div></div>
@@ -102,10 +120,13 @@
   <button class="primary" id="save">Save password</button>
 </dialog>
 <dialog class="panel modal" id="issued">
-<div class="sectionHead"><h2>Save this private code</h2></div>
-<p class="muted">This is the only time it will be shown. Keep it private. Never add this code to the repository.</p>
+<div class="sectionHead"><h2>Save your private file</h2></div>
+<p class="muted">Download this file for the player. They can choose <strong>Set up a short password</strong> when signing in. Keep this file private.</p>
+<button class="primary" id="downloadCode">Download private .txt file</button>
+<details><summary>Show access code</summary>
 <input id="newCode" type="text" readonly autocomplete="off" aria-label="Generated private code" data-1p-ignore data-lpignore="true">
-<button class="primary" id="copyCode">Copy code</button>
+<button class="secondary" id="copyCode">Copy code</button>
+</details>
 <p class="muted">Download members.json after closing this window to publish your changes.</p>
 <button class="secondary" data-close>Done</button>
 </dialog>
@@ -118,10 +139,12 @@
   <h3>Publish a game</h3>
   <p class="muted">Use <strong>Prepare a game</strong> to encrypt an HTML file. Upload the resulting <code>.lmc</code> file to <code>games/</code>. Keep your original file private.</p>
 </dialog>
-<dialog id="player">
-  <div class="playbar"><strong id="now"></strong><button class="bare" id="expand" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button><button class="bare" id="exit" aria-label="Close game" title="Close game"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <div id="screen"></div>
-  <div id="playerStatus" role="status">Loading game…</div>
+<dialog id="player" aria-label="Game player">
+  <div id="gameView">
+    <button id="exit" type="button" aria-label="Back to library" title="Back to library"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div id="screen"></div>
+    <div id="playerStatus" role="status">Loading game…</div>
+  </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 </body>

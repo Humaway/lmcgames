@@ -1,5 +1,6 @@
 import { signIn, listKeys, updateKey, pack, header, openPreview, openGame } from './library.js?v=5'
 import { installPackager } from './package-game.js'
+import { installPasswords, onLock, resolveCode } from './short-password.js?v=6'
 
 const $=id=>document.getElementById(id)
 let session, expires, pendingAccess, localGames=[], partial=0
@@ -105,7 +106,7 @@ async function api(path,body){
     clear()
     if(!globalThis.isSecureContext || !crypto.subtle)throw Error('Open this page over HTTPS to unlock games.')
     const access=await json('./members.json')
-    session=await signIn(access,body.password)
+    session=await signIn(access,await resolveCode(body.password))
     session.originalVersion=access.version
     expires=Date.now()+8*3600000
     try{await loadLibrary(session)}
@@ -127,6 +128,10 @@ async function api(path,body){
   if(path==='keys' && session.isOwner){
     if(!body)return {keys:listKeys(session)}
     const active=session, draft={...active,directory:structuredClone(active.directory)}
+    if(body.id==='owner'&&body.action==='change'){
+      const ownerKey=active.directory.members.find(m=>m.id==='owner').publicKey
+      body={...body,current:await resolveCode(body.current,ownerKey)}
+    }
     const newCode=await updateKey(draft,body)
     const file=draft.directory
     if(active!==session)throw Error('The library was locked.')
@@ -134,7 +139,12 @@ async function api(path,body){
     session=draft
     $('pendingAccess').hidden=false
     offerExports()
-    if(newCode){$('copyCode').textContent='Copy code';$('newCode').value=newCode;$('issued').showModal();$('newCode').select()}
+    if(newCode){
+      $('copyCode').textContent='Copy code'
+      $('issued').querySelector('details').open=false
+      $('newCode').value=newCode
+      $('issued').showModal()
+    }
     return {ok:true}
   }
   throw Error('Owner access required.')
@@ -149,9 +159,20 @@ async function packageGame({file,title,description,genre,featured,cover}){
   const id=crypto.randomUUID()
   save(new Blob([data],{type:'application/octet-stream'}),id+'.lmc')
 }
-function setup({toast,preview}){
+function setup({toast,preview,refresh,clearPasswords}){
   installPackager({packageGame,toast,preview})
+  installPasswords({toast,clearPasswords,directory:()=>json('./members.json'),enter:async code=>{
+    await api('login',{password:code})
+    await refresh()
+  }})
+  $('current').placeholder='Current password or owner code'
+  $('current').setAttribute('aria-label',$('current').placeholder)
   $('issued').onclose=()=>{$('newCode').value=''}
+  $('downloadCode').onclick=()=>{
+    if(!$('newCode').value)return
+    const content='LMC Games private access file\n\n'+$('newCode').value+'\n\nSelect Set up a short password at https://lmcgames.com/ and choose this file. Keep it private.\n'
+    save(new Blob([content],{type:'text/plain'}),'LMC-Games-Access.txt')
+  }
   $('copyCode').onclick=async()=>{
     try{await navigator.clipboard.writeText($('newCode').value);$('copyCode').textContent='Copied'}catch{$('newCode').select();$('copyCode').textContent='Press Ctrl+C to copy'}
   }
@@ -168,5 +189,5 @@ function show(owner,games,toast){
   }
   if(partial)toast('Some games need a fresh export for this code.')
 }
-window.arcadeAdapter={api,clear,setup,show}
-await import('./app.js?v=5')
+window.arcadeAdapter={api,clear,setup,show,onLock}
+await import('./app.js?v=6')

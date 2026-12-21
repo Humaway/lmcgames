@@ -21,3 +21,27 @@
 #newCode{padding:.8rem;border:1px solid #69e1ce;border-radius:10px;background:#070e25;font-family:monospace}#issued .secondary{width:100%}
 
 #renewGames p{margin:1rem 0 .35rem}#renewGames .secondary{width:100%;margin-top:.4rem;overflow-wrap:anywhere}
+
+.textLink{color:var(--mint);font-size:.94rem;line-height:1.35;padding:.6rem .3rem;min-height:2.55rem;border-radius:6px;font-weight:600}
+.textLink:hover{text-decoration:underline;text-underline-offset:4px}
+.textLink .i{width:1.05rem;height:1.05rem}
+#deviceSetup{margin:1rem auto -.75rem}
+#profile{width:100%;background:var(--deep);color:var(--fg);border:1px solid #465778;border-radius:12px;font:inherit;padding:.9rem;min-width:0}
+#profile:focus-visible{outline:2px solid var(--mint)}
+#deviceDialog{width:min(92vw,29rem)}
+#deviceDialog .sectionHead{gap:.45rem}
+#deviceDialog h2{font-size:1.38rem;letter-spacing:-.025em}
+#deviceDialog .muted{margin:.55rem 0 1.2rem}
+#deviceFields{display:grid;gap:.85rem}
+#pickKey{width:100%;min-height:3.45rem;border:1px dashed #639cad;background:#142942;color:var(--mint);font-size:1rem}
+#pickKey span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#pickKey:hover{border-color:var(--mint)}
+#pickKey.chosen{border-style:solid;background:#12383f}
+#switchSetup{justify-self:center;margin:-.5rem 0;color:#bfcced}
+#deviceDialog small{display:block;color:var(--muted);font-size:.86rem;line-height:1.55;margin-top:1rem}
+#forgetLocal{display:flex;margin:.8rem auto -.5rem;color:#ffc3ce}
+#issued details{margin-top:1.25rem;color:var(--muted)}
+#issued summary{cursor:pointer}
+#issued #downloadCode{margin:0}
+#newCode{margin:.8rem 0}
+@media(max-width:420px){#deviceDialog{padding:1.2rem}#deviceDialog h2{font-size:1.2rem}#deviceFields .pass{gap:.5rem;padding-left:.68rem}#deviceFields .pass>.i{display:none}}
