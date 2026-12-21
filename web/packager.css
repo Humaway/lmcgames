@@ -19,3 +19,5 @@
 @media(max-width:420px){.packActions{flex-direction:column;gap:.6rem}.packCover{gap:.65rem}#packChange{font-size:.875rem;padding:.5rem}}
 
 #newCode{padding:.8rem;border:1px solid #69e1ce;border-radius:10px;background:#070e25;font-family:monospace}#issued .secondary{width:100%}
+
+#renewGames p{margin:1rem 0 .35rem}#renewGames .secondary{width:100%;margin-top:.4rem;overflow-wrap:anywhere}

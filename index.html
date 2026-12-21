@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#091332">
 <meta name="robots" content="noindex,nofollow">
 <title>LMC Games</title>
-<link rel="icon" href="./web/pad.svg?v=4" type="image/svg+xml">
-<link rel="stylesheet" href="./web/style.css?v=4">
-<link rel="stylesheet" href="./web/packager.css?v=4">
-<script type="module" src="./web/static.js?v=4"></script>
+<link rel="icon" href="./web/pad.svg?v=5" type="image/svg+xml">
+<link rel="stylesheet" href="./web/style.css?v=5">
+<link rel="stylesheet" href="./web/packager.css?v=5">
+<script type="module" src="./web/static.js?v=5"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
@@ -32,7 +32,7 @@
 <main id="gate">
   <section class="gate-panel panel" aria-labelledby="welcome">
     <div class="emblem" aria-hidden="true">
-      <svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><img width="108" height="70" src="./web/pad.svg?v=4" alt=""><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>
+      <svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><img width="108" height="70" src="./web/pad.svg?v=5" alt=""><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>
     </div>
     <h1 id="welcome"><svg class="mark" role="img" aria-label="LMC Games" viewBox="0 0 68.75 10"><use href="#brand"/></svg></h1>
     <p id="intro">Enter your password to play.</p>
@@ -48,7 +48,7 @@
 </main>
 <main id="library" hidden>
   <header><div class="wrap toolbar">
-    <div class="identity"><img alt="" width="43" height="28" src="./web/pad.svg?v=4"><svg class="mark" role="img" aria-label="LMC Games" viewBox="0 0 68.75 10"><use href="#brand"/></svg></div>
+    <div class="identity"><img alt="" width="43" height="28" src="./web/pad.svg?v=5"><svg class="mark" role="img" aria-label="LMC Games" viewBox="0 0 68.75 10"><use href="#brand"/></svg></div>
     <div class="actions">
       <button class="secondary" id="packageButton" hidden title="Prepare a game" aria-label="Prepare a game"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add game</span></button>
       <button class="secondary" id="try" hidden title="Preview a local game" aria-label="Preview a local game"><svg class="i" aria-hidden="true"><use href="#i-preview"/></svg><span>Preview game</span></button>
@@ -58,7 +58,7 @@
   </div></header>
   <div class="wrap browser">
     <section id="empty" hidden class="panel">
-      <div class="emblem"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><img src="./web/pad.svg?v=4" width="108" height="70" alt=""><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg></div>
+      <div class="emblem"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><img src="./web/pad.svg?v=5" width="108" height="70" alt=""><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg></div>
       <h2>Game library</h2>
       <p id="emptyText">No games have been published yet.</p>
       <button id="firstPackage" class="primary" hidden><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Prepare a game</button>
@@ -85,7 +85,7 @@
   <p class="muted">Add guests before preparing games. Publish changes by replacing members.json in the site root. Only public labels and public keys are listed.</p>
   <div id="keys"></div>
   <button class="secondary" id="add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add guest code</button>
-  <div id="pendingAccess" hidden><strong>Changes ready to publish</strong><p>Replace members.json in the site root with this download. Use the latest copy. Earlier downloads and older game versions cannot be revoked.</p><button class="primary" id="exportAccess">Download members.json</button></div>
+  <div id="pendingAccess" hidden><strong>Changes ready to publish</strong><p>Replace members.json in the site root with this download. Use the latest copy. Earlier downloads and older game versions cannot be revoked.</p><button class="primary" id="exportAccess">Download members.json</button><div id="renewGames"></div></div>
   <p id="adminError" class="notice" role="alert" hidden></p>
 </dialog>
 <dialog id="edit" class="panel modal">

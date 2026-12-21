@@ -1,4 +1,4 @@
-import { signIn, listKeys, updateKey, pack, header, openPreview, openGame } from './library.js'
+import { signIn, listKeys, updateKey, pack, header, openPreview, openGame } from './library.js?v=5'
 import { installPackager } from './package-game.js'
 
 const $=id=>document.getElementById(id)
@@ -21,6 +21,7 @@ function clear(){
   for(const g of localGames)URL.revokeObjectURL(g.cover)
   files.clear();localGames=[];partial=0
   $('pendingAccess').hidden=true
+  $('renewGames').replaceChildren()
   $('newCode').value=''
 }
 async function part(url,start,end){
@@ -34,14 +35,14 @@ async function part(url,start,end){
   return new Uint8Array(await response.arrayBuffer()).subarray(start,end===undefined?undefined:end+1)
 }
 async function readCard(url,active){
-  let data=await part(url,0,65535)
+  let data=await part(url,0,81919)
   const {offset}=header(data)
   if(offset>data.length)data=await part(url,0,offset-1)
   const rec=await openPreview(active,data)
   if(session!==active||!rec)return
   const cover=URL.createObjectURL(new Blob([rec.cover],{type:'image/webp'}))
   const {id,title,description,genre,featured,key}=rec
-  files.set(id,{id,key,offset,url})
+  files.set(id,{id,key,offset,url,parts:rec.parts,art:rec.cover})
   localGames.push({id,title,description,genre,featured,cover,large:cover})
 }
 async function loadLibrary(active){
@@ -60,6 +61,42 @@ async function loadLibrary(active){
 }
 function check(){
   if(!session||Date.now()>expires)throw Error('Please sign in again.')
+}
+async function gameBytes(active,info){
+  const chunks=await Promise.all(Array.from({length:info.parts},(_,i)=>i?part(info.url+'.'+i,0):part(info.url,info.offset)))
+  if(active!==session)throw Error('Sign in again.')
+  const data=chunks.length===1?chunks[0]:new Uint8Array(await new Blob(chunks).arrayBuffer())
+  return openGame(active,info,data)
+}
+function offerExports(){
+  const root=$('renewGames')
+  root.replaceChildren()
+  if(!localGames.length)return
+  const note=document.createElement('p')
+  note.textContent='To give new or replaced codes access to existing games, download each updated game below. Replace the matching files in games/ when you publish the directory.'
+  root.append(note)
+  for(const game of localGames){
+    const btn=document.createElement('button')
+    btn.textContent='Update '+game.title
+    btn.className='secondary'
+    btn.onclick=async()=>{
+      btn.disabled=true
+      const active=session
+      try{
+        check()
+        const {id,title,description,genre,featured}=game
+        const info=files.get(id)
+        btn.textContent='Preparing '+title+'…'
+        const compressed=await gameBytes(active,info)
+        const data=await pack(active,{title,description,genre,featured},info.art,new Uint8Array(compressed))
+        if(active!==session)throw Error('Access changed. Try again.')
+        save(new Blob([data],{type:'application/octet-stream'}),info.url.split('/').pop())
+        btn.textContent='Download '+title+' again'
+      }catch{btn.textContent='Retry '+game.title}
+      finally{btn.disabled=false}
+    }
+    root.append(btn)
+  }
 }
 async function api(path,body){
   if(path==='state')return session?{signedIn:true,owner:!!session.isOwner,games:localGames}:{signedIn:false,setup:false}
@@ -85,9 +122,7 @@ async function api(path,body){
   if(path==='play'){
     const info=files.get(body.id)
     if(!info)throw Error('Game unavailable.')
-    const active=session, bytes=await part(info.url,info.offset)
-    if(active!==session)throw Error('Sign in again.')
-    return openGame(active,info,bytes)
+    return gameBytes(session,info)
   }
   if(path==='keys' && session.isOwner){
     if(!body)return {keys:listKeys(session)}
@@ -98,6 +133,7 @@ async function api(path,body){
     pendingAccess=new Blob([JSON.stringify(file)+'\n'],{type:'application/json'})
     session=draft
     $('pendingAccess').hidden=false
+    offerExports()
     if(newCode){$('copyCode').textContent='Copy code';$('newCode').value=newCode;$('issued').showModal();$('newCode').select()}
     return {ok:true}
   }
@@ -133,4 +169,4 @@ function show(owner,games,toast){
   if(partial)toast('Some games need a fresh export for this code.')
 }
 window.arcadeAdapter={api,clear,setup,show}
-await import('./app.js?v=4')
+await import('./app.js?v=5')

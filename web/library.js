@@ -110,13 +110,14 @@ export function header(data){
 }
 export async function openPreview(session,data){
   const {offset}=header(data)
-  const {ephemeral,salt,grants,preview}=JSON.parse(dec.decode(data.subarray(8,offset)))
+  const {ephemeral,salt,grants,preview,parts=1}=JSON.parse(dec.decode(data.subarray(8,offset)))
+  if(!Number.isInteger(parts)||parts<1||parts>8)throw Error('Invalid package part count.')
   const grant=grants.find(g=>g[0]===session.id)
   if(!grant)return null
   const wrap=await wrappingKey(session.secret,ephemeral,salt)
   const key=await mediaKey(await open(wrap,bytes(grant[1]),'share/'+session.id))
   const info=JSON.parse(dec.decode(await open(key,bytes(preview),'preview')))
-  return {...info,key,offset,cover:bytes(info.cover)}
+  return {...info,key,offset,parts,cover:bytes(info.cover)}
 }
 export async function openGame(session,info,data){
   if(!session)throw Error('Sign in again.')
