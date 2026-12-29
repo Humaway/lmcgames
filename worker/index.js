@@ -5,7 +5,7 @@ const random = () => hex(crypto.getRandomValues(new Uint8Array(32)))
 const digest = async value => hex(await crypto.subtle.digest('SHA-256', utf8.encode(value)))
 const life = 8*3600*1000
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'"
-const sandbox = "default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; worker-src blob:; connect-src blob: data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-scripts allow-pointer-lock"
+const sandbox = "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: data:; style-src 'unsafe-inline' data:; img-src data: blob:; media-src data: blob:; font-src data:; worker-src blob:; connect-src blob: data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-scripts allow-pointer-lock"
 function response(body, type, status=200, extras={}, frame=false) {
   return new Response(body, {status,headers:{
     'Content-Type':type, 'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff',

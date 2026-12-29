@@ -191,4 +191,4 @@ function show(owner,games,toast){
   if(partial)toast('Some games could not open. Refresh or ask the owner to update access.')
 }
 window.arcadeAdapter={api,clear,setup,show,onLock,guestMinimum}
-await import('./app.js?v=8')
+await import('./app.js?v=9')

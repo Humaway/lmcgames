@@ -15,6 +15,23 @@ const payload = '/payload/fixture.bin'
 const bytes = { [game.cover]: Buffer.from('cover marker'), [payload]: Buffer.from('payload marker') }
 const scryptAsync = promisify(scrypt)
 
+function assertGamePolicy(policy) {
+  const scripts = policy.split(';').map(value => value.trim()).find(value => value.startsWith('script-src '))
+  assert.match(scripts, /'wasm-unsafe-eval'/)
+  assert.doesNotMatch(scripts, /'unsafe-eval'/)
+  assert.match(policy, /worker-src blob:/)
+}
+
+test('WebAssembly is available inside the sandboxed game frame only', async () => {
+  const page = path => readFile(new URL(path, import.meta.url), 'utf8')
+  const policy = source => source.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
+  assertGamePolicy(policy(await page('../web/stage.html')))
+  assert.doesNotMatch(policy(await page('../index.html')), /unsafe-eval/)
+  const player = await page('../web/app.js')
+  assert.match(player, /'sandbox','allow-scripts allow-pointer-lock'/)
+  assert.doesNotMatch(player, /allow-same-origin/)
+})
+
 async function fixture(t, hosted = false) {
   const release = {
     hosted, games: [game], covers: { [game.cover]: true },
@@ -125,6 +142,7 @@ for (const hosted of [false, true]) {
     assert.equal((await call('/stage', { cookie })).status, 404)
     const frame = await call('/stage', { cookie, headers: stage })
     assert.equal(frame.status, 200)
+    assertGamePolicy(frame.headers.get('content-security-policy'))
     assert.match(frame.headers.get('content-security-policy'), /sandbox allow-scripts/)
     assert.doesNotMatch(frame.headers.get('content-security-policy'), /allow-same-origin/)
     const thumb = await call(game.cover, { cookie })
