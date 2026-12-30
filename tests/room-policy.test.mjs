@@ -44,8 +44,8 @@ test('only the designated player can use room discovery and the two MQTT endpoin
   const ceiling = stage.match(/connect-src ([^;]+)/)[1].split(' ')
   assert.deepEqual(ceiling, ['blob:', 'data:', ...peers, ...rooms])
   for (const [url, servers] of [
-    ['?v=10#rooms', rooms], ['?v=10', peers], ['?v=10#other', peers],
-    ['?v=9', peers], ['?v=9#rooms', peers], ['', peers]
+    ['?v=11#rooms', rooms], ['?v=11', peers], ['?v=11#other', peers],
+    ['?v=9', peers], ['', peers]
   ]) {
     assert.deepEqual(await loadFrame(url), [
       'player-ready', ['meta', 'Content-Security-Policy', 'connect-src blob: data: ' + servers.join(' ')], 'test game'
@@ -54,4 +54,30 @@ test('only the designated player can use room discovery and the two MQTT endpoin
   const gate = await read('index.html')
   assert.match(gate, /connect-src 'self' blob:;/)
   assert.doesNotMatch(gate, /wss:/)
+})
+
+test('only the room package gets local form events, with all form destinations blocked', async () => {
+  assert.match(stage, /form-action 'none'/)
+  const app = await read('web/app.js')
+  const play = app.slice(app.indexOf('async function play('), app.indexOf('player.onclose='))
+  for (const [adapter, approved, preview, enabled] of [
+    [true, true, false, true], [true, false, false, false],
+    [true, true, true, false], [false, true, false, false]
+  ]) {
+    const sandbox = new Set()
+    const iframe = {
+      sandbox, setAttribute(name, value) {
+        if (name === 'sandbox') value.split(' ').forEach(flag => sandbox.add(flag))
+      }
+    }
+    const launch = runInNewContext(play + '\nplay', {
+      window: { arcadeAdapter: adapter }, document: { createElement: () => iframe },
+      player: { setAttribute() {}, showModal() {} }, gameRun: 0,
+      stopGame() {}, fillScreen() {}, message() {}, launch() {}, setTimeout() {},
+      $: () => ({ append() {} }), Response, CompressionStream, api: async () => new ArrayBuffer(0)
+    })
+    await launch({ title: 'Test', roomRelays: approved }, preview ? new Blob(['preview']) : null)
+    assert.equal(iframe.src.endsWith('#rooms'), enabled)
+    assert.deepEqual([...sandbox], ['allow-scripts', 'allow-pointer-lock', ...(enabled ? ['allow-forms'] : [])])
+  }
 })
