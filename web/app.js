@@ -242,7 +242,8 @@ async function play(game,file){
   const iframe=document.createElement('iframe')
   iframe.setAttribute('sandbox','allow-scripts allow-pointer-lock')
   iframe.setAttribute('allow','xr-spatial-tracking *; gamepad *; fullscreen *')
-  iframe.title=game.title;iframe.src=window.arcadeAdapter?'./web/stage.html?v=9':'/stage'
+  iframe.title=game.title
+  iframe.src=window.arcadeAdapter?'./web/stage.html?v=10'+(!file&&game.roomRelays?'#rooms':''):'/stage'
   frame=iframe;$('screen').append(iframe)
   timer=setTimeout(()=>{if(run===gameRun)message('playerStatus','The player could not start. Close it and try again.')},20000)
   try{

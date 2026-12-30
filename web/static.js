@@ -44,7 +44,10 @@ async function readCard(url,active){
   const cover=URL.createObjectURL(new Blob([rec.cover],{type:'image/webp'}))
   const {id,title,description,genre,featured,key}=rec
   files.set(id,{id,key,offset,url,parts:rec.parts,header:active.isOwner?data.slice(0,offset):null})
-  localGames.push({id,title,description,genre,featured,cover,large:cover})
+  // Replacement builds keep the uploaded filename. Never grant network
+  // permissions from a user-supplied title, description or preview file.
+  const roomRelays = url === './games/af870fb7-b67e-4696-b928-f6613c683211.lmc'
+  localGames.push({id,title,description,genre,featured,cover,large:cover,roomRelays})
 }
 async function loadLibrary(active){
   const names=await json('./catalog.json')
@@ -191,4 +194,4 @@ function show(owner,games,toast){
   if(partial)toast('Some games could not open. Refresh or ask the owner to update access.')
 }
 window.arcadeAdapter={api,clear,setup,show,onLock,guestMinimum}
-await import('./app.js?v=9')
+await import('./app.js?v=10')

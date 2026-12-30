@@ -1,13 +1,32 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src blob: data:; media-src blob: data:; font-src data: blob:; worker-src blob:; connect-src blob: data: https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data: blob:; style-src 'unsafe-inline' data:; img-src blob: data:; media-src blob: data:; font-src data: blob:; worker-src blob:; connect-src blob: data: https://0.peerjs.com wss://0.peerjs.com wss://relay.ditto.pub wss://relay.primal.net wss://relay.snort.social wss://relay.nostr.net wss://relay.nostrcheck.me wss://nos.lol wss://broker.emqx.io:8084/mqtt wss://broker.hivemq.com:8884/mqtt; base-uri 'none'; form-action 'none'">
 <title>LMC Games player</title>
 <script>
 if(parent===window || self.origin!=='null')throw Error('This page requires the isolated arcade player.')
+// An already open v9 library sends only the compressed bytes. Recognise
+// that one release without asking signed-in players to reload the library.
+async function usesRoomRelays(bytes) {
+  if (location.search !== '?v=9') return location.hash === '#rooms'
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  const hex = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,'0')).join('')
+  return hex === '7c5f5593c33abe62dbc8accca820abd68c670830f9dbb47d4acb7abb6af4be1c'
+}
+// Narrow the static ceiling before executing any game code. Only one of
+// the two connection profiles is available to each game, including workers.
+function restrictConnections(rooms) {
+  const policy = document.createElement('meta')
+  policy.httpEquiv = 'Content-Security-Policy'
+  policy.content = 'connect-src blob: data: ' + (rooms
+    ? 'wss://relay.ditto.pub wss://relay.primal.net wss://relay.snort.social wss://relay.nostr.net wss://relay.nostrcheck.me wss://nos.lol wss://broker.emqx.io:8084/mqtt wss://broker.hivemq.com:8884/mqtt'
+    : 'https://0.peerjs.com wss://0.peerjs.com')
+  document.head.append(policy)
+}
 addEventListener('message', async function load(event) {
   if (event.source !== parent || event.origin !== location.origin || !(event.data instanceof ArrayBuffer)) return
   removeEventListener('message', load)
   try {
+    restrictConnections(await usesRoomRelays(event.data))
     const stream = new Blob([event.data]).stream().pipeThrough(new DecompressionStream('gzip'))
     const source = await new Response(stream).text()
     document.open()

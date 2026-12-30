@@ -44,7 +44,9 @@ This is a static site. Visitors can download encrypted files. Disabling a code d
 
 ## File support
 
-Use modern browsers with Web Crypto and Compression Streams. Games should fit in one HTML file with JavaScript, styles, images and sound included. Game files are limited to 24 MiB. Cover images can be JPG, PNG or WebP up to 12 MiB. The browser creates a 480 × 270 WebP preview. It reads cover data separately from the game on hosts that support byte ranges. The sandbox isolates games from the main page, storage, external scripts and network services. Test your game with **Preview** before publishing it.
+Use modern browsers with Web Crypto and Compression Streams. Games should fit in one HTML file with JavaScript, styles, images and sound included. Game files are limited to 24 MiB. Cover images can be JPG, PNG or WebP up to 12 MiB. The browser creates a 480 × 270 WebP preview. It reads cover data separately from the game on hosts that support byte ranges. The sandbox isolates games from the main page, storage and external scripts. Test your game with **Preview** before publishing it.
+
+The static player limits external connections to specific services. Previews and standard games can use PeerJS. The multiplayer package with a dedicated room profile uses six WebSocket relays for discovery and two MQTT brokers for fallback connections. When updating this game, keep its existing encrypted filename so the profile still applies. Test room creation from the published library with public listing turned off.
 
 ## Development
 
