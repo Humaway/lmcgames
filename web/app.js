@@ -240,14 +240,14 @@ async function play(game,file){
   fillScreen()
   message('playerStatus','Loading game…')
   const iframe=document.createElement('iframe')
-  const rooms=!!window.arcadeAdapter&&!file&&game.roomRelays===true
+  const published=!!window.arcadeAdapter&&!file
   iframe.setAttribute('sandbox','allow-scripts allow-pointer-lock')
   // Room creation and joining use local submit events. The frame's CSP
   // still forbids sending form data to any URL.
-  if(rooms)iframe.sandbox.add('allow-forms')
+  if(published)iframe.sandbox.add('allow-forms')
   iframe.setAttribute('allow','xr-spatial-tracking *; gamepad *; fullscreen *')
   iframe.title=game.title
-  iframe.src=window.arcadeAdapter?'./web/stage.html?v=11'+(rooms?'#rooms':''):'/stage'
+  iframe.src=window.arcadeAdapter?'./web/stage.html?v=12'+(published?'&mode=library':''):'/stage'
   frame=iframe;$('screen').append(iframe)
   timer=setTimeout(()=>{if(run===gameRun)message('playerStatus','The player could not start. Close it and try again.')},20000)
   try{

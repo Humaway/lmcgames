@@ -30,7 +30,7 @@ If you replace your owner key, keep the new private file safe and publish the up
 3. Select **Encrypt & download**. Your browser generates an encrypted file ending in `.lmc`. Only this file is intended for publication.
 4. Open the [games folder](games/), select **Add file** and **Upload files**, then commit the downloaded file to `main`. Keep the generated filename. The catalogue updates automatically after the site rebuilds. Refresh the homepage after publication.
 
-To replace a game, rename its new encrypted file to the previous filename and replace the old one. To remove a game from the current catalogue, delete its encrypted file and commit the change.
+You can upload a new version with its generated filename. Each file has its own catalogue entry. To show only the latest version, remove the old encrypted file when you publish the new one.
 
 **Never upload original game HTML, artwork, private keys or password notes.** This repository is public. Deleting a file from the current release does not remove earlier versions from history.
 
@@ -46,7 +46,9 @@ This is a static site. Visitors can download encrypted files. Disabling a code d
 
 Use modern browsers with Web Crypto and Compression Streams. Games should fit in one HTML file with JavaScript, styles, images and sound included. Game files are limited to 24 MiB. Cover images can be JPG, PNG or WebP up to 12 MiB. The browser creates a 480 × 270 WebP preview. It reads cover data separately from the game on hosts that support byte ranges. The sandbox isolates games from the main page, storage and external scripts. Test your game with **Preview** before publishing it.
 
-The static player limits external connections to specific services. Previews and standard games can use PeerJS. The multiplayer package with a dedicated room profile uses six WebSocket relays for discovery and two MQTT brokers for fallback connections. When updating this game, keep its existing encrypted filename so the profile still applies. Test room creation from the published library with public listing turned off.
+Every published game can use PeerJS, the six room discovery relays and the two MQTT fallback brokers listed in the player. The filename and game title have no effect on multiplayer access. Games must include their own multiplayer implementation. A game that uses another server may need that server added to the player's connection rules.
+
+Local previews keep their narrower PeerJS permissions. To test multiplayer, launch the published version from the library, create an unlisted room and join it from a second signed-in session.
 
 ## Development
 

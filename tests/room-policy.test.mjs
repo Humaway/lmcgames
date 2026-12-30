@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { gzipSync } from 'node:zlib'
+import { issue, signIn, pack, header, openPreview, updateKey } from '../web/library.js'
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8')
 const stage = await read('web/stage.html')
@@ -23,7 +24,7 @@ async function loadFrame(suffix) {
   let receive
   runInNewContext(script, {
     location, parent, self: { origin: 'null' }, window: { focus() {} },
-    ArrayBuffer, Blob, DecompressionStream, Response, crypto,
+    ArrayBuffer, Blob, DecompressionStream, Response, URLSearchParams,
     addEventListener(type, fn) { if (type === 'message') receive = fn },
     removeEventListener() {},
     document: {
@@ -33,22 +34,23 @@ async function loadFrame(suffix) {
     }
   })
   const data = Uint8Array.from(gzipSync('test game')).buffer
+  const initial = events.slice()
   await receive({ source: parent, origin: 'https://other.example', data })
   await receive({ source: {}, origin: location.origin, data })
-  assert.deepEqual(events, ['player-ready'])
+  assert.deepEqual(events, initial)
   await receive({ source: parent, origin: location.origin, data })
   return events
 }
 
-test('only the designated player can use room discovery and the two MQTT endpoints', async () => {
+test('library games can use PeerJS and room services together, previews stay restricted', async () => {
   const ceiling = stage.match(/connect-src ([^;]+)/)[1].split(' ')
   assert.deepEqual(ceiling, ['blob:', 'data:', ...peers, ...rooms])
-  for (const [url, servers] of [
-    ['?v=11#rooms', rooms], ['?v=11', peers], ['?v=11#other', peers],
-    ['?v=9', peers], ['', peers]
-  ]) {
+  for (const url of ['?v=12&mode=library', '?v=11#rooms']) {
+    assert.deepEqual(await loadFrame(url), ['player-ready', 'test game'])
+  }
+  for (const url of ['?v=12', '?mode=unknown', '?v=11', '']) {
     assert.deepEqual(await loadFrame(url), [
-      'player-ready', ['meta', 'Content-Security-Policy', 'connect-src blob: data: ' + servers.join(' ')], 'test game'
+      ['meta', 'Content-Security-Policy', 'connect-src blob: data: ' + peers.join(' ')], 'player-ready', 'test game'
     ])
   }
   const gate = await read('index.html')
@@ -56,28 +58,61 @@ test('only the designated player can use room discovery and the two MQTT endpoin
   assert.doesNotMatch(gate, /wss:/)
 })
 
-test('only the room package gets local form events, with all form destinations blocked', async () => {
-  assert.match(stage, /form-action 'none'/)
+async function launchFrame(game, { adapter = true, preview = false } = {}) {
   const app = await read('web/app.js')
   const play = app.slice(app.indexOf('async function play('), app.indexOf('player.onclose='))
-  for (const [adapter, approved, preview, enabled] of [
-    [true, true, false, true], [true, false, false, false],
-    [true, true, true, false], [false, true, false, false]
-  ]) {
-    const sandbox = new Set()
-    const iframe = {
-      sandbox, setAttribute(name, value) {
-        if (name === 'sandbox') value.split(' ').forEach(flag => sandbox.add(flag))
-      }
+  const sandbox = new Set()
+  const iframe = {
+    sandbox, setAttribute(name, value) {
+      if (name === 'sandbox') value.split(' ').forEach(flag => sandbox.add(flag))
     }
-    const launch = runInNewContext(play + '\nplay', {
-      window: { arcadeAdapter: adapter }, document: { createElement: () => iframe },
-      player: { setAttribute() {}, showModal() {} }, gameRun: 0,
-      stopGame() {}, fillScreen() {}, message() {}, launch() {}, setTimeout() {},
-      $: () => ({ append() {} }), Response, CompressionStream, api: async () => new ArrayBuffer(0)
+  }
+  const launch = runInNewContext(play + '\nplay', {
+    window: { arcadeAdapter: adapter }, document: { createElement: () => iframe },
+    player: { setAttribute() {}, showModal() {} }, gameRun: 0,
+    stopGame() {}, fillScreen() {}, message() {}, launch() {}, setTimeout() {},
+    $: () => ({ append() {} }), Response, CompressionStream, api: async () => new ArrayBuffer(0)
+  })
+  await launch(game, preview ? new Blob(['preview']) : null)
+  return iframe
+}
+
+test('fresh uploads and replacement versions launch with identical multiplayer permissions', async () => {
+  assert.match(stage, /form-action 'none'/)
+  const { publicKey, privateCode } = await issue()
+  const directory = { members: [{ id: 'owner', publicKey, active: true, label: 'Owner' }] }
+  const owner = await signIn(directory, privateCode)
+  const guest = await signIn(directory, await updateKey(owner, { action: 'add', label: 'Guest' }))
+  const packages = new Map()
+  for (const title of ['First game', 'First game', 'Different game']) {
+    const name = crypto.randomUUID() + '.lmc'
+    packages.set(name, await pack(owner, { title }, new Uint8Array(1), gzipSync('game ' + name)))
+  }
+  const adapter = await read('web/static.js')
+  const catalogue = adapter.slice(adapter.indexOf('async function readCard('), adapter.indexOf('function check()'))
+  for (const session of [owner, guest]) {
+    const localGames = []
+    const load = runInNewContext(catalogue + '\nloadLibrary', {
+      localGames, session, files: new Map(), URL, Blob, header, openPreview,
+      json: async () => [...packages.keys()],
+      part: async url => packages.get(url.slice('./games/'.length))
     })
-    await launch({ title: 'Test', roomRelays: approved }, preview ? new Blob(['preview']) : null)
-    assert.equal(iframe.src.endsWith('#rooms'), enabled)
-    assert.deepEqual([...sandbox], ['allow-scripts', 'allow-pointer-lock', ...(enabled ? ['allow-forms'] : [])])
+    await load(session)
+    assert.equal(localGames.length, 3)
+    for (const game of localGames) {
+      URL.revokeObjectURL(game.cover)
+      const frame = await launchFrame(game)
+      assert.deepEqual([...frame.sandbox], ['allow-scripts', 'allow-pointer-lock', 'allow-forms'])
+      assert.equal(frame.src, './web/stage.html?v=12&mode=library')
+      assert.deepEqual(await loadFrame(new URL(frame.src, 'https://arcade.example').search), ['player-ready', 'test game'])
+    }
+  }
+})
+
+test('local previews and the separate server keep their sandbox defaults', async () => {
+  for (const options of [{ preview: true }, { adapter: false }]) {
+    const frame = await launchFrame({ title: 'Test' }, options)
+    assert.deepEqual([...frame.sandbox], ['allow-scripts', 'allow-pointer-lock'])
+    assert.equal(frame.src, options.preview ? './web/stage.html?v=12' : '/stage')
   }
 })
