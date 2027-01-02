@@ -46,7 +46,7 @@ This is a static site. Visitors can download encrypted files. Disabling a code d
 
 Use modern browsers with Web Crypto and Compression Streams. Games should fit in one HTML file with JavaScript, styles, images and sound included. Game files are limited to 24 MiB. Cover images can be JPG, PNG or WebP up to 12 MiB. The browser creates a 480 × 270 WebP preview. It reads cover data separately from the game on hosts that support byte ranges. The sandbox isolates games from the main page, storage and external scripts. Test your game with **Preview** before publishing it.
 
-Every published game can use PeerJS, the six room discovery relays and the two MQTT fallback brokers listed in the player. The filename and game title have no effect on multiplayer access. Games must include their own multiplayer implementation. A game that uses another server may need that server added to the player's connection rules.
+Every published game can use PeerJS, the six room discovery relays, two MQTT fallback brokers and two WebTorrent trackers listed in the player. The trackers help WebRTC players find each other. The filename and game title have no effect on multiplayer access. Games must include their own multiplayer implementation. A game that uses another server may need that server added to the player's connection rules.
 
 Local previews keep their narrower PeerJS permissions. To test multiplayer, launch the published version from the library, create an unlisted room and join it from a second signed-in session.
 

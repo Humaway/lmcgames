@@ -9,6 +9,7 @@ const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8')
 const stage = await read('web/stage.html')
 const script = stage.match(/<script>([\s\S]*?)<\/script>/)[1]
 const peers = ['https://0.peerjs.com', 'wss://0.peerjs.com']
+const trackers = ['wss://tracker.openwebtorrent.com', 'wss://tracker.webtorrent.dev']
 const rooms = [
   'wss://relay.ditto.pub', 'wss://relay.primal.net', 'wss://relay.snort.social',
   'wss://relay.nostr.net', 'wss://relay.nostrcheck.me', 'wss://nos.lol',
@@ -42,13 +43,13 @@ async function loadFrame(suffix) {
   return events
 }
 
-test('library games can use PeerJS and room services together, previews stay restricted', async () => {
+test('published games can use PeerJS, rooms and WebTorrent trackers while previews stay restricted', async () => {
   const ceiling = stage.match(/connect-src ([^;]+)/)[1].split(' ')
-  assert.deepEqual(ceiling, ['blob:', 'data:', ...peers, ...rooms])
-  for (const url of ['?v=12&mode=library', '?v=11#rooms']) {
+  assert.deepEqual(ceiling, ['blob:', 'data:', ...peers, ...rooms, ...trackers])
+  for (const url of ['?v=13&mode=library', '?v=12&mode=library', '?v=11#rooms']) {
     assert.deepEqual(await loadFrame(url), ['player-ready', 'test game'])
   }
-  for (const url of ['?v=12', '?mode=unknown', '?v=11', '']) {
+  for (const url of ['?v=13', '?v=12', '?mode=unknown', '?v=11', '']) {
     assert.deepEqual(await loadFrame(url), [
       ['meta', 'Content-Security-Policy', 'connect-src blob: data: ' + peers.join(' ')], 'player-ready', 'test game'
     ])
@@ -103,7 +104,7 @@ test('fresh uploads and replacement versions launch with identical multiplayer p
       URL.revokeObjectURL(game.cover)
       const frame = await launchFrame(game)
       assert.deepEqual([...frame.sandbox], ['allow-scripts', 'allow-pointer-lock', 'allow-forms'])
-      assert.equal(frame.src, './web/stage.html?v=12&mode=library')
+      assert.equal(frame.src, './web/stage.html?v=13&mode=library')
       assert.deepEqual(await loadFrame(new URL(frame.src, 'https://arcade.example').search), ['player-ready', 'test game'])
     }
   }
@@ -113,6 +114,6 @@ test('local previews and the separate server keep their sandbox defaults', async
   for (const options of [{ preview: true }, { adapter: false }]) {
     const frame = await launchFrame({ title: 'Test' }, options)
     assert.deepEqual([...frame.sandbox], ['allow-scripts', 'allow-pointer-lock'])
-    assert.equal(frame.src, options.preview ? './web/stage.html?v=12' : '/stage')
+    assert.equal(frame.src, options.preview ? './web/stage.html?v=13' : '/stage')
   }
 })
